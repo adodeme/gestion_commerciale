@@ -94,3 +94,25 @@ button{
   opacity:.4;
   cursor:not-allowed;
 }
+
+.actions{
+  display:flex;
+  justify-content:flex-end;
+  margin-bottom:20px;
+}
+
+.export-btn{
+  border:none;
+  padding:12px 20px;
+  border-radius:12px;
+  background:#16a34a;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.export-btn:hover{
+  transform:translateY(-2px);
+  opacity:.9;
+}

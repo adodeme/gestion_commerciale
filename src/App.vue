@@ -233,6 +233,55 @@ async function modifierClient(id){
 
 }
 
+function exporterCSV() {
+
+  if(clients.value.length === 0){
+
+    Swal.fire({
+      icon:"info",
+      title:"Aucun client à exporter"
+    })
+
+    return
+  }
+
+  const entete =
+    "Nom,Email,Téléphone,Date\n"
+
+  const lignes =
+    clients.value.map(client =>
+
+      `${client.nom},${client.email},${client.telephone},${client.date}`
+
+    ).join("\n")
+
+  const contenu =
+    entete + lignes
+
+  const blob =
+    new Blob(
+      [contenu],
+      {
+        type:"text/csv;charset=utf-8;"
+      }
+    )
+
+  const url =
+    URL.createObjectURL(blob)
+
+  const lien =
+    document.createElement("a")
+
+  lien.href = url
+
+  lien.download = "clients.csv"
+
+  lien.click()
+
+  URL.revokeObjectURL(url)
+
+}
+
 </script>
 
 <template>
@@ -273,6 +322,17 @@ async function modifierClient(id){
     <ClientForm
       @addClient="ajouterClient"
     />
+
+    <div class="actions">
+
+      <button
+        class="export-btn"
+        @click="exporterCSV"
+      >
+        📄 Exporter CSV
+      </button>
+
+    </div>
 
     <ClientList
       :clients="clientsPagines"

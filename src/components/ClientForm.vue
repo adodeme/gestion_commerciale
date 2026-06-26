@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from "vue"
+import { ref, computed } from "vue"
 
 const emit = defineEmits([
   "addClient"
@@ -8,26 +8,85 @@ const emit = defineEmits([
 const nom = ref("")
 const email = ref("")
 const telephone = ref("")
+const erreurNom = ref("")
+const erreurEmail = ref("")
+const erreurTelephone = ref("")
+const formulaireValide = computed(() => {
 
-function ajouter(){
+  const emailRegex =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-  if(
-    !nom.value ||
-    !email.value ||
-    !telephone.value
-  ){
-    return
+  const telephoneRegex =
+    /^[0-9]{8,15}$/
+
+  return (
+
+    nom.value.trim() !== "" &&
+
+    emailRegex.test(email.value) &&
+
+    telephoneRegex.test(telephone.value)
+
+  )
+
+})
+
+function ajouter() {
+
+  erreurNom.value = ""
+  erreurEmail.value = ""
+  erreurTelephone.value = ""
+
+  let formulaireValide = true
+
+  if (!nom.value.trim()) {
+    erreurNom.value = "Le nom est obligatoire."
+    formulaireValide = false
   }
 
-  emit("addClient",{
-    nom:nom.value,
-    email:email.value,
-    telephone:telephone.value
+  const emailRegex =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+  if (!email.value.trim()) {
+
+    erreurEmail.value = "L'email est obligatoire."
+    formulaireValide = false
+
+  } else if (!emailRegex.test(email.value)) {
+
+    erreurEmail.value = "Adresse email invalide."
+    formulaireValide = false
+
+  }
+
+  const telephoneRegex =
+    /^[0-9]{8,15}$/
+
+  if (!telephone.value.trim()) {
+
+    erreurTelephone.value = "Le téléphone est obligatoire."
+    formulaireValide = false
+
+  } else if (!telephoneRegex.test(telephone.value)) {
+
+    erreurTelephone.value =
+      "Le téléphone doit contenir entre 8 et 15 chiffres."
+    formulaireValide = false
+
+  }
+
+  if (!formulaireValide) return
+
+  emit("addClient", {
+    nom: nom.value,
+    email: email.value,
+    telephone: telephone.value
   })
 
-  nom.value=""
-  email.value=""
-  telephone.value=""
+  nom.value = ""
+  email.value = ""
+  telephone.value = ""
+
 }
 </script>
 
@@ -35,20 +94,56 @@ function ajouter(){
 
   <div class="form">
 
-    <input
-      v-model="nom"
-      placeholder="Nom du client"
-    >
+    <div>
 
-    <input
-      v-model="email"
-      placeholder="Email"
-    >
+        <input
+            v-model="nom"
+            placeholder="Nom du client"
+            :class="{ erreur: erreurNom }"
+        >
 
-    <input
-      v-model="telephone"
-      placeholder="Téléphone"
-    >
+        <small
+            v-if="erreurNom"
+            class="message-erreur"
+        >
+            {{ erreurNom }}
+        </small>
+
+    </div>
+
+    <div>
+
+        <input
+            v-model="email"
+            placeholder="Email"
+            :class="{ erreur: erreurEmail }"
+        >
+
+        <small
+            v-if="erreurEmail"
+            class="message-erreur"
+        >
+            {{ erreurEmail }}
+        </small>
+
+    </div>
+
+    <div>
+
+        <input
+            v-model="telephone"
+            placeholder="Téléphone"
+            :class="{ erreur: erreurTelephone }"
+        >
+
+        <small
+            v-if="erreurTelephone"
+            class="message-erreur"
+        >
+            {{ erreurTelephone }}
+        </small>
+
+    </div>
 
     <button
       @click="ajouter"
@@ -56,7 +151,7 @@ function ajouter(){
       Ajouter
     </button>
 
-  </div>
+</div>
 
 </template>
 
@@ -75,6 +170,30 @@ button{
   color:white;
   border-radius:14px;
   min-height:55px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #d1d5db;
+  border-radius:12px;
+  outline:none;
+  box-sizing:border-box;
+}
+
+input:focus{
+  border-color:#2563eb;
+}
+
+.erreur{
+  border:2px solid #ef4444;
+}
+
+.message-erreur{
+  display:block;
+  color:#ef4444;
+  font-size:13px;
+  margin-top:6px;
 }
 
 @media(max-width:900px){
